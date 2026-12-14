@@ -11,15 +11,7 @@ export const s3 = new S3Client({
   },
 });
 
-export const ACCEPTED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/gif',
-  'image/webp',
-  'image/jpg',
-];
-
-export const MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+export { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_FILE_SIZE } from '@/lib/imageConstants';
 
 /** Deletes the S3 object backing a media row, then the media row itself. */
 export async function deleteMediaAndS3Object(mediaId: string) {

@@ -1,6 +1,6 @@
 # CookBook+ (midterm-project-byrondray)
 
-A Next.js 14 (App Router) recipe-sharing app. Users sign in with Clerk, create/edit/delete recipes with images, rate and review other users' recipes, favourite recipes, and browse/search everyone else's recipes.
+A Next.js 15 (App Router) recipe-sharing app. Users sign in with Clerk, create/edit/delete recipes with images, rate and review other users' recipes, favourite recipes, and browse/search everyone else's recipes.
 
 ## Design sense — read this first
 
@@ -22,11 +22,11 @@ When in doubt, open the closest existing page/component and mirror its structure
 
 ## Stack
 
-- **Next.js 14.2 (App Router)**, React 18, TypeScript
+- **Next.js 15.5 (App Router)**, React 19, TypeScript
 - **Styling**: Tailwind CSS + a small shadcn/ui-derived component set in `src/components/ui/` (Button, Input, Label, ScrollArea, Spinner, Form). No dialog/toast primitive is installed yet — custom modals are hand-built (portal + Tailwind), see `deleteConfirmModal.tsx`.
 - **Auth**: [Clerk](https://clerk.com/) (`@clerk/nextjs`). `src/middleware.ts` uses `clerkMiddleware` to protect `/editRecipe`, `/createRecipe`, and `/favourites`; `/recipe/[id]` (including its delete/edit actions) is **not** route-protected, so per-action `session.user.id === recipe.userId` ownership checks inside server actions are the real guard for those mutations, not the middleware. `src/auth.ts` exports an `auth()` helper (wrapped in React's `cache()` so it only hits Clerk + the DB once per request) that calls Clerk's `currentUser()`, mirrors the signed-in user into the local `users` table (so `recipe.userId`/`media.userId` have something to FK against), and returns a `{ user: { id, name, email, image } } | null` shape so existing call sites that expect `session.user.id` didn't need to change when the app migrated off NextAuth.
 - **Database**: Postgres via `drizzle-orm` + the `postgres` driver (`src/lib/db.ts`, `POSTGRES_DB_URL`; connection pool capped at `max: 1`). Schema lives in `src/db/schema/schema.ts` (tables: `user`, `recipe`, `category`, `favouriteRecipe`, `review`, `media`). Migrations are managed with `drizzle-kit` (`drizzle.config.ts`, output to `./migrations`) — run `npm run db:generate` after schema changes and `npm run db:push` to apply. `npm run db:seed` drops and reseeds the category list (see `src/db/seed.ts`) — it's destructive (also clears `recipe` and `user`), don't run it against a database you care about.
-- **File storage**: AWS S3 via presigned URLs. The client requests a signed PUT URL from a server action, uploads directly to S3, then persists the resulting URL as a `media` row. `src/lib/s3.ts` centralizes the `S3Client` instance and the shared `ACCEPTED_IMAGE_TYPES`/`MAX_IMAGE_FILE_SIZE` constants — every place that touches S3 (`createRecipe/actions.ts`, `recipe/[id]/action.ts`, `editRecipe/[id]/action.ts`, `createRecipe/shareActions.ts`) imports from there rather than constructing its own client.
+- **File storage**: AWS S3 via presigned URLs. The client requests a signed PUT URL from a server action, uploads directly to S3, then persists the resulting URL as a `media` row. `src/lib/s3.ts` centralizes the `S3Client` instance and re-exports the shared `ACCEPTED_IMAGE_TYPES`/`MAX_IMAGE_FILE_SIZE` constants (defined in the client-safe `src/lib/imageConstants.ts`, which client components must import directly) — every place that touches S3 (`createRecipe/actions.ts`, `recipe/[id]/action.ts`, `editRecipe/[id]/action.ts`, `createRecipe/shareActions.ts`) imports from there rather than constructing its own client.
 - **Forms**: `react-hook-form` (uncontrolled fields via `register`) mixed with plain `useState` for dynamic list fields (ingredients/steps) — see `createRecipe/page.tsx` for the pattern.
 - **AI extraction**: `@anthropic-ai/sdk` (`ANTHROPIC_API_KEY`) parses freeform Instagram captions into structured recipes — see the PWA/share-target section below.
 

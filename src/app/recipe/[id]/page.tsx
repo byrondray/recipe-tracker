@@ -32,7 +32,7 @@ export default function RecipePage() {
   const [togglingFavourite, setTogglingFavourite] = useState(false);
   const [favouriteCount, setFavouriteCount] = useState<number | null>(null);
 
-  const params = useParams();
+  const params = useParams<{ id: string }>();
   const router = useRouter();
 
   usePageTitle(recipe ? recipe.title : 'Recipe');

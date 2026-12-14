@@ -13,7 +13,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { usePageTitle } from '@/app/components/usePageTitle';
 import { RecipeFormPageSkeleton } from '@/app/components/skeletons';
 import { DeleteConfirmModal } from '@/app/components/deleteConfirmModal';
-import { ACCEPTED_IMAGE_TYPES } from '@/lib/s3';
+import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageConstants';
 
 interface Category {
   id: string;
@@ -58,7 +58,7 @@ export default function EditRecipeForm() {
   );
   const [recipeTitle, setRecipeTitle] = useState<string | null>(null);
 
-  const params = useParams();
+  const params = useParams<{ id: string }>();
   const router = useRouter();
 
   const recipeId = Array.isArray(params.id) ? params.id[0] : params.id;
